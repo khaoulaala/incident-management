@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-function App() {
+function App({ keycloak }) {
   const [incidents, setIncidents] = useState([]);
   const [stats, setStats] = useState({ total: 0, nouveau: 0, enCours: 0, resolu: 0 });
 
-  useEffect(() => {
-    charger();
-  }, []);
+  const username = keycloak?.tokenParsed?.preferred_username || "admin";
+
+  useEffect(() => { charger(); }, []);
 
   const charger = async () => {
     try {
@@ -20,9 +20,7 @@ function App() {
         enCours: data.filter(i => i.statut === "EN_COURS").length,
         resolu: data.filter(i => i.statut === "RESOLU").length
       });
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) { console.error(e); }
   };
 
   const changerStatut = async (id, statut) => {
@@ -47,6 +45,15 @@ function App() {
 
   return (
     <div style={{ fontFamily: "Arial", background: "#f0f2f5", minHeight: "100vh", padding: "20px" }}>
+
+      <div style={{ background: "#2c3e50", color: "white", padding: "12px 20px", borderRadius: "8px", marginBottom: "15px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span>Connecte : <strong>{username}</strong> <span style={{ marginLeft: "10px", background: "#27ae60", padding: "3px 10px", borderRadius: "12px", fontSize: "12px" }}>Technicien</span></span>
+        <button onClick={() => keycloak.logout()}
+          style={{ padding: "6px 14px", background: "#e74c3c", color: "white", border: "none", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}>
+          Deconnexion
+        </button>
+      </div>
+
       <div style={{ background: "#2c3e50", color: "white", padding: "20px", borderRadius: "8px", marginBottom: "20px" }}>
         <h1 style={{ margin: 0 }}>Dashboard Admin — Gestion des Incidents</h1>
         <p style={{ margin: "5px 0 0", opacity: 0.7 }}>Vue technicien — ENSA BM</p>
@@ -101,11 +108,8 @@ function App() {
                     </span>
                   </td>
                   <td style={{ padding: "12px" }}>
-                    <select
-                      value={inc.statut}
-                      onChange={e => changerStatut(inc.id, e.target.value)}
-                      style={{ padding: "5px 10px", borderRadius: "5px", border: "1px solid #ddd", cursor: "pointer" }}
-                    >
+                    <select value={inc.statut} onChange={e => changerStatut(inc.id, e.target.value)}
+                      style={{ padding: "5px 10px", borderRadius: "5px", border: "1px solid #ddd", cursor: "pointer" }}>
                       <option value="NOUVEAU">Nouveau</option>
                       <option value="ASSIGNE">Assigne</option>
                       <option value="EN_COURS">En cours</option>
